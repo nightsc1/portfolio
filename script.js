@@ -39,24 +39,9 @@ function reveal(el) {
 }
 document.querySelectorAll(".reveal").forEach(reveal);
 
-// Work grid: built from videos.json. Title + channel come from YouTube's oEmbed endpoint.
+// Work grid: built from videos-data.json, which a GitHub Action generates from the IDs in videos.json
 const videoGrid = document.getElementById("video-grid");
-
-// Accepts a bare ID or any YouTube URL (youtu.be/…, watch?v=…, shorts/…)
-function parseVideoId(value) {
-  const m = String(value).trim().match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
-  return m ? m[1] : String(value).trim();
-}
-
-async function fetchVideoInfo(id) {
-  try {
-    const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + id)}`;
-    const res = await fetch(url);
-    return res.ok ? await res.json() : {};
-  } catch {
-    return {};
-  }
-}
+const compactNumber = new Intl.NumberFormat("en", { notation: "compact" });
 
 // maxresdefault doesn't exist for every video; YouTube then serves a 120x90 grey placeholder
 function setThumbnail(el, id) {
@@ -68,7 +53,7 @@ function setThumbnail(el, id) {
   img.src = max;
 }
 
-function buildClip(video, info) {
+function buildClip(video) {
   const col = document.createElement("div");
   col.className = "col-md-6 reveal";
 
@@ -89,13 +74,14 @@ function buildClip(video, info) {
   }
 
   const title = document.createElement("h3");
-  title.textContent = video.title || info.title || "Watch on YouTube";
+  title.textContent = video.title || "Watch on YouTube";
 
   const meta = document.createElement("p");
   meta.className = "meta";
+  const views = video.views ? ` · ${compactNumber.format(video.views)} views` : "";
   const watch = document.createElement("span");
   watch.textContent = "Watch";
-  meta.append(video.channel || info.author_name || "", watch);
+  meta.append((video.channel || "") + views, watch);
 
   link.append(thumb, title, meta);
   col.append(link);
@@ -105,26 +91,16 @@ function buildClip(video, info) {
 async function loadVideos() {
   if (!videoGrid) return;
   try {
-    const res = await fetch("videos.json", { cache: "no-cache" });
-    const config = await res.json();
-
-    // Each entry can be "VIDEO_ID", a URL, or { "id": "...", "channel": "...", "duration": "..." }
-    const videos = (config.videos || [])
-      .map(v => (typeof v === "string" ? { id: v } : { ...v }))
-      .map(v => ({ ...v, id: parseVideoId(v.id) }))
-      .filter(v => v.id);
-
-    // The JSON is oldest -> newest (add new videos at the bottom)
-    if (config.newestFirst !== false) videos.reverse();
-
-    const infos = await Promise.all(videos.map(v => fetchVideoInfo(v.id)));
-    videos.forEach((v, i) => {
-      const clip = buildClip(v, infos[i]);
+    // Already sorted by the Action (most viewed first when videos.json says so)
+    const res = await fetch("videos-data.json", { cache: "no-cache" });
+    const videos = await res.json();
+    videos.forEach(v => {
+      const clip = buildClip(v);
       videoGrid.append(clip);
       reveal(clip);
     });
   } catch (err) {
-    console.error("Could not load videos.json", err);
+    console.error("Could not load videos-data.json", err);
   }
 }
 loadVideos();
