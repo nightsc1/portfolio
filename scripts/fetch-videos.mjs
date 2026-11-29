@@ -28,10 +28,10 @@ function formatDuration(iso) {
 // --- Videos ---
 const config = JSON.parse(await readFile(new URL("../videos.json", import.meta.url), "utf8"));
 
-// Accepts a bare ID or any YouTube URL (youtu.be/…, watch?v=…, shorts/…)
+// Accepts a bare ID or any YouTube URL (youtu.be/…, watch?v=…, shorts/…); extra bits like "&t=30s" are ignored
 const ids = config.videos.map(v => {
   const s = String(v).trim();
-  return s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1] ?? s;
+  return s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|^)([\w-]{11})/)?.[1] ?? s;
 });
 
 const videoItems = await youtube("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
