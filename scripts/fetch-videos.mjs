@@ -51,7 +51,7 @@ for (const id of ids) {
     duration: formatDuration(item.contentDetails.duration),
   });
 }
-if (config.mostViewedFirst) videos.sort((a, b) => b.views - a.views);
+videos.sort((a, b) => b.views - a.views); // most viewed first
 
 // --- Channels: every channel that uploaded one of the videos ---
 const channelIds = [...new Set(videoItems.map(v => v.snippet.channelId))];

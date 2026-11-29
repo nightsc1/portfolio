@@ -92,7 +92,7 @@ function buildClip(video) {
 async function loadVideos() {
   if (!videoGrid) return;
   try {
-    // Already sorted by the Action (most viewed first when videos.json says so)
+    // Already sorted by the Action, most viewed first
     const res = await fetch("data/videos-data.json", { cache: "no-cache" });
     const videos = await res.json();
     videos.forEach(v => {
