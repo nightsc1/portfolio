@@ -53,7 +53,7 @@
     <div class="section-label small-text">Work</div>
     <h2>Selected work</h2>
 
-    <!-- Filled from videos.json by script.js -->
+    <!-- Filled from data/videos-data.json by script.js -->
     <div class="row g-4 mt-2" id="video-grid"></div>
   </div>
 </section>
@@ -63,32 +63,8 @@
     <div class="section-label small-text">Clients</div>
     <h2>People I've edited for</h2>
 
-    <div class="row g-3 mt-2 reveal">
-      <div class="col-sm-6 col-lg-3">
-        <a class="client" href="https://www.youtube.com/@scarve_" target="_blank" rel="noopener">
-          <img class="avatar" src="img/scarve.jpg" alt="" width="56" height="56">
-          <span><strong>Scarve</strong><small>73.7K subscribers</small></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <a class="client" href="https://www.youtube.com/@Skiedlmao" target="_blank" rel="noopener">
-          <img class="avatar" src="img/skied.jpg" alt="" width="56" height="56">
-          <span><strong>Skied</strong><small>28.1K subscribers</small></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <a class="client" href="https://www.youtube.com/@isabxdlol" target="_blank" rel="noopener">
-          <img class="avatar" src="img/isa.jpg" alt="" width="56" height="56">
-          <span><strong>Isa</strong><small>9.96K subscribers</small></span>
-        </a>
-      </div>
-      <div class="col-sm-6 col-lg-3">
-        <a class="client" href="https://www.youtube.com/@catpvpp" target="_blank" rel="noopener">
-          <img class="avatar" src="img/catpvp.jpg" alt="" width="56" height="56">
-          <span><strong>CatPvP</strong><small>YouTube Shorts</small></span>
-        </a>
-      </div>
-    </div>
+    <!-- Filled from data/channels-data.json by script.js: every channel that has a video in videos.json -->
+    <div class="row g-3 mt-2" id="client-grid"></div>
 
     <p class="small-text also">Also part of the <a href="https://www.youtube.com/@medal_tv" target="_blank" rel="noopener">Medal</a> creator program.</p>
   </div>
@@ -106,7 +82,8 @@
           <p>He's talented, reliable, and someone I would highly recommend hiring if you're looking for a great editor. You won't regret working with him.</p>
           <p class="score">10/10, highly recommend!</p>
           <footer>
-            <img class="avatar" src="img/isa.jpg" alt="" width="40" height="40">
+            <!-- src filled from data/channels-data.json by script.js (Isabxdlol's channel ID) -->
+            <img class="avatar" data-channel="UC46vXz1ze8__almbKNAacmw" alt="" width="40" height="40" hidden>
             <span><strong>Isa</strong><small class="small-text">YouTube &amp; CatPvP</small></span>
           </footer>
         </blockquote>

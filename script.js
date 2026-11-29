@@ -39,9 +39,10 @@ function reveal(el) {
 }
 document.querySelectorAll(".reveal").forEach(reveal);
 
-// Work grid: built from videos-data.json, which a GitHub Action generates from the IDs in videos.json
+// Work grid: built from data/videos-data.json, which a GitHub Action generates from the IDs in videos.json
 const videoGrid = document.getElementById("video-grid");
-const compactNumber = new Intl.NumberFormat("en", { notation: "compact" });
+// 48213 -> "48.2K", 9960 -> "9.96K" (same style YouTube uses)
+const compactNumber = new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 3 });
 
 // maxresdefault doesn't exist for every video; YouTube then serves a 120x90 grey placeholder
 function setThumbnail(el, id) {
@@ -92,7 +93,7 @@ async function loadVideos() {
   if (!videoGrid) return;
   try {
     // Already sorted by the Action (most viewed first when videos.json says so)
-    const res = await fetch("videos-data.json", { cache: "no-cache" });
+    const res = await fetch("data/videos-data.json", { cache: "no-cache" });
     const videos = await res.json();
     videos.forEach(v => {
       const clip = buildClip(v);
@@ -100,10 +101,70 @@ async function loadVideos() {
       reveal(clip);
     });
   } catch (err) {
-    console.error("Could not load videos-data.json", err);
+    console.error("Could not load data/videos-data.json", err);
   }
 }
 loadVideos();
+
+// Clients grid + review avatars: built from data/channels-data.json, which the Action fills with
+// every channel that has a video in videos.json. Avatars are the channels' YouTube pictures.
+const clientGrid = document.getElementById("client-grid");
+
+function setAvatar(img, channel) {
+  img.src = channel.avatar;
+  img.referrerPolicy = "no-referrer"; // YouTube's image server can refuse hotlinks that send a referrer
+  img.hidden = false;
+}
+
+function buildClient(channel) {
+  const col = document.createElement("div");
+  col.className = "col-sm-6 col-lg-3 reveal";
+
+  const link = document.createElement("a");
+  link.className = "client";
+  link.href = `https://www.youtube.com/channel/${channel.id}`;
+  link.target = "_blank";
+  link.rel = "noopener";
+
+  const avatar = document.createElement("img");
+  avatar.className = "avatar";
+  avatar.alt = "";
+  avatar.width = avatar.height = 56;
+  setAvatar(avatar, channel);
+
+  const name = document.createElement("strong");
+  name.textContent = channel.name;
+  const stats = document.createElement("small");
+  const lines = [];
+  if (channel.subscribers != null) lines.push(`${compactNumber.format(channel.subscribers)} subscribers`);
+  if (channel.views) lines.push(`${compactNumber.format(channel.views)} views`);
+  stats.innerText = lines.join("\n"); // innerText turns \n into a line break
+
+  const text = document.createElement("span");
+  text.append(name, stats);
+  link.append(avatar, text);
+  col.append(link);
+  return col;
+}
+
+async function loadChannels() {
+  try {
+    const res = await fetch("data/channels-data.json", { cache: "no-cache" });
+    const channels = await res.json();
+    channels.forEach(channel => {
+      const card = buildClient(channel);
+      clientGrid.append(card);
+      reveal(card);
+    });
+    document.querySelectorAll("img[data-channel]").forEach(img => {
+      const channel = channels.find(c => c.id === img.dataset.channel);
+      if (channel) setAvatar(img, channel);
+    });
+  } catch (err) {
+    console.error("Could not load data/channels-data.json", err);
+  }
+}
+loadChannels();
 
 // Close the mobile menu after picking a link
 const nav = document.getElementById("nav");
