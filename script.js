@@ -108,22 +108,28 @@ function buildClip(video) {
   link.rel = "noopener";
 
   const thumb = el("div", "thumb");
-  if (social) {
-    // Vertical cover stored in the repo; shown whole instead of cropped to 16:9
+  if (!social) {
+    thumb.append(youtubeThumb(video.id));
+  } else if (video.thumbnail) {
+    // A vertical cover stored in the repo: shown whole, over a blurred copy of itself that fills the 16:9 frame
     thumb.classList.add("thumb-tall");
-    if (video.thumbnail) {
+    for (const className of ["thumb-blur", ""]) {
       const img = new Image();
       img.alt = "";
+      img.className = className;
       img.src = video.thumbnail;
       thumb.append(img);
     }
   } else {
-    thumb.append(youtubeThumb(video.id));
+    thumb.append(el("span", "thumb-empty", social)); // no cover saved for it yet
   }
   if (video.duration) thumb.append(el("span", "duration", video.duration));
 
   link.append(thumb, el("h4", "", video.title || `Watch on ${social ?? "YouTube"}`));
-  if (video.views) link.append(el("p", "", `${compactNumber.format(video.views)} views`));
+  // "TikTok · 920K views": where it's posted, when that isn't plain YouTube, then the views
+  const where = social ?? (video.short ? "Short" : "");
+  const views = video.views ? `${compactNumber.format(video.views)} views` : "";
+  if (where || views) link.append(el("p", "", [where, views].filter(Boolean).join(" · ")));
   return link;
 }
 
@@ -239,17 +245,20 @@ async function loadWork() {
 }
 loadWork();
 
-// --- Short reviews: repeat the group so the sliding row loops with no gap ---
-const notes = document.getElementById("notes");
-if (notes && !reducedMotion) {
-  const track = notes.querySelector(".marquee-track");
-  const group = track.querySelector(".marquee-group");
-  for (let i = 0; i < 3; i++) { // 4 groups in total, which is what the -25% slide in style.css expects
-    const copy = group.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true"); // screen readers read the reviews once
-    track.append(copy);
-  }
-  notes.classList.add("is-looping");
+// --- Sliding rows (design pieces, short reviews): repeat the group so the row loops with no gap ---
+if (!reducedMotion) {
+  document.querySelectorAll(".marquee").forEach(marquee => {
+    const track = marquee.querySelector(".marquee-track");
+    const group = track.querySelector(".marquee-group");
+    for (let i = 0; i < 3; i++) { // 4 groups in total, which is what the -25% slide in style.css expects
+      const copy = group.cloneNode(true);
+      // Screen readers and the Tab key meet each item once; the copies can still be clicked
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelectorAll("a").forEach(link => { link.tabIndex = -1; });
+      track.append(copy);
+    }
+    marquee.classList.add("is-looping");
+  });
 }
 
 // --- Pause button in the hero: stops the thumbnail rows, the review row and the blinking squares ---
