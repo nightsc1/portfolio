@@ -216,29 +216,6 @@ button { font: inherit; color: inherit; }
 .text-link { padding: 0.3rem 0; font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid var(--accent); transition: color 0.2s; }
 .text-link:hover { color: var(--accent-soft); }
 
-.motion-toggle {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  cursor: pointer;
-  color: var(--dim);
-  background: rgba(9, 11, 17, 0.7);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  transition: color 0.2s, border-color 0.2s;
-}
-.motion-toggle:hover { color: var(--ink); border-color: rgba(157, 183, 255, 0.4); }
-.motion-toggle .icon-play, .motion-toggle[aria-pressed="true"] .icon-pause { display: none; }
-.motion-toggle[aria-pressed="true"] .icon-play { display: block; }
-.motion-paused .wall-track,
-.motion-paused .marquee-track { animation-play-state: paused; }
-
 /* ---------- sections ---------- */
 .section { padding: 7.5rem 1.5rem 0; text-align: center; }
 .wrap { max-width: 1080px; margin: 0 auto; }
@@ -476,7 +453,6 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .wall-track, .hero-center > * { animation: none; }
-  .motion-toggle { display: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .client-panel, .client-toggle::before, .client-toggle::after { transition: none; }
   /* the moving rows stay still and can be scrolled sideways instead */

@@ -21,7 +21,7 @@
     //   { "url": "https://www.instagram.com/reel/ABC123/", "channel": "Night", "title": "My title" }
     // You can set "title", "channel", "views" (a plain number like 120000), "duration" (like "0:32")
     // and "thumbnail" (an image saved in this repo, like "data/thumbs/reel-1.jpg").
-    "https://www.tiktok.com/@isabxdlol/video/7685365890082147615",
+    { "url": "https://www.tiktok.com/@isabxdlol/video/7685365890082147615", "channel": "Isabxdlol" },
     // Instagram's looked-up view count is not the one the app shows under a reel and can be far lower,
     // so for reels set "views" to the app's number. A number set here is not updated automatically.
     { "url": "https://www.instagram.com/nightsmc/reel/DVqDZ_cALlA/", "channel": "Night", "views": 1600000 },

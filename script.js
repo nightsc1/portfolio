@@ -263,13 +263,6 @@ if (!reducedMotion) {
   });
 }
 
-// --- Pause button in the hero: stops the thumbnail rows and the review row ---
-const motionToggle = document.querySelector(".motion-toggle");
-motionToggle?.addEventListener("click", () => {
-  const paused = document.documentElement.classList.toggle("motion-paused");
-  motionToggle.setAttribute("aria-pressed", String(paused));
-});
-
 // --- Background ---
 const backdrop = document.querySelector(".backdrop");
 

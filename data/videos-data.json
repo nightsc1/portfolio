@@ -32,10 +32,20 @@
     "platform": "tiktok",
     "url": "https://www.tiktok.com/@isabxdlol/video/7685365890082147615",
     "title": "They thought it was just me…",
-    "channel": "isabxdlol",
+    "channel": "Isabxdlol",
     "views": 919600,
     "duration": "0:10",
     "thumbnail": "data/thumbs/7685365890082147615.jpg"
+  },
+  {
+    "id": "DTz100NDCJV",
+    "platform": "instagram",
+    "url": "https://www.instagram.com/nightsmc/reel/DTz100NDCJV/",
+    "title": "minecraft has a rarest tree???",
+    "channel": "Night",
+    "views": 521000,
+    "duration": "0:28",
+    "thumbnail": "data/thumbs/DTz100NDCJV.jpg"
   },
   {
     "id": "Cb0UtEZ99-g",
@@ -102,15 +112,5 @@
     "views": 3520,
     "duration": "0:19",
     "short": true
-  },
-  {
-    "id": "DTz100NDCJV",
-    "platform": "instagram",
-    "url": "https://www.instagram.com/nightsmc/reel/DTz100NDCJV/",
-    "title": "minecraft has a rarest tree???",
-    "channel": "Night",
-    "views": 2072,
-    "duration": "0:28",
-    "thumbnail": "data/thumbs/DTz100NDCJV.jpg"
   }
 ]

@@ -17,7 +17,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: node scripts/fetch-videos.mjs
         env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}      - name: Commit the data files if they changed
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Commit the data files if they changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
