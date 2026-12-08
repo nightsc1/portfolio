@@ -263,25 +263,6 @@ if (!reducedMotion) {
   });
 }
 
-// --- Background ---
-const backdrop = document.querySelector(".backdrop");
-
-// The blue grid follows the mouse
-if (backdrop && window.matchMedia("(pointer: fine)").matches) {
-  let x = 0, y = 0, queued = false;
-  window.addEventListener("pointermove", event => {
-    x = event.clientX;
-    y = event.clientY;
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      backdrop.style.setProperty("--mx", `${x}px`);
-      backdrop.style.setProperty("--my", `${y}px`);
-    });
-  }, { passive: true });
-}
-
 // Discord has no profile link, so clicking the handle copies it
 document.querySelectorAll(".copy").forEach(btn => {
   const label = btn.textContent;

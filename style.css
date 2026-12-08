@@ -16,7 +16,6 @@
   --dim: #8d93a6;
   --accent: #4d7cff;
   --accent-soft: #9db7ff;
-  --cell: 64px; /* size of one background grid square */
   --font: "Archivo", Arial, sans-serif;
   --font-display: "MADE TOMMY", "Archivo", Arial, sans-serif; /* the name: hero "Night" and the nav brand */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -45,30 +44,6 @@ button { font: inherit; color: inherit; }
 /* max-width: none because the nav logo sits alone in a shrink-to-fit link on phones, where the usual max-width: 100% collapses it to nothing */
 .logo-circle { flex: none; max-width: none; border-radius: 50%; background: #fff; object-fit: cover; }
 .avatar { flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); object-fit: cover; }
-
-/* ---------- background ---------- */
-.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
-.backdrop-grid, .backdrop-glow {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--cell) var(--cell);
-  background-position: 50% 0;
-}
-/* faint grid everywhere */
-.backdrop-grid {
-  --grid-line: rgba(255, 255, 255, 0.05);
-  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, #000 45%, transparent 100%);
-  mask-image: radial-gradient(130% 100% at 50% 0%, #000 45%, transparent 100%);
-}
-/* the same grid in blue, only visible in a circle around the cursor (--mx/--my set by script.js) */
-.backdrop-glow {
-  --grid-line: rgba(109, 148, 255, 0.5);
-  -webkit-mask-image: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 35%), #000, transparent);
-  mask-image: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 35%), #000, transparent);
-}
 
 /* ---------- nav ---------- */
 .nav {
@@ -104,7 +79,7 @@ button { font: inherit; color: inherit; }
   height: var(--hero-h);
   overflow: hidden;
 }
-/* fades to nothing at the bottom, so the page grid shows through */
+/* fades to nothing at the bottom, so the page background shows through */
 .wall-view {
   position: absolute;
   inset: 0;
@@ -231,26 +206,21 @@ button { font: inherit; color: inherit; }
 .section h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; }
 .section-sub { margin-top: 1rem; color: var(--dim); }
 
-/* ---------- work: one card per client that opens to their videos ---------- */
-.clients { display: grid; gap: 14px; margin-top: 3rem; text-align: left; }
-.client {
-  background: rgba(15, 17, 24, 0.8);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  transition: border-color 0.3s;
-}
-.client:hover, .client.is-open { border-color: rgba(157, 183, 255, 0.3); }
+/* ---------- work: one row per client that opens to their videos ---------- */
+/* no boxes: the rows sit straight on the page, with a hairline between them */
+.clients { display: grid; margin-top: 3rem; text-align: left; border-top: 1px solid var(--line); }
+.client { border-bottom: 1px solid var(--line); }
 .client-head {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 18px 22px;
+  padding: 20px 0;
   text-align: left;
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: 18px;
+  border-radius: 6px;
 }
 .avatar-blank { display: grid; place-items: center; width: 56px; height: 56px; font-weight: 800; font-size: 1.3rem; color: var(--accent-soft); }
 .client-id { flex: 1; min-width: 0; }
@@ -258,12 +228,13 @@ button { font: inherit; color: inherit; }
 .client-subs { display: block; color: var(--dim); font-size: 0.85rem; }
 /* a few small thumbnails on the closed card, as a taste of what's inside */
 .client-peek { display: flex; padding-left: 18px; transition: opacity 0.3s; }
-.client-peek img { width: 76px; height: 43px; margin-left: -18px; object-fit: cover; border-radius: 7px; border: 2px solid var(--panel); }
+.client-peek img { width: 76px; height: 43px; margin-left: -18px; object-fit: cover; border-radius: 7px; border: 2px solid var(--bg); }
 .client.is-open .client-peek { opacity: 0; }
 .client-count { min-width: 6.5em; text-align: right; color: var(--dim); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .client-count b { display: block; color: var(--ink); font-size: 1.05rem; font-weight: 600; }
 /* plus that turns into a minus */
-.client-toggle { position: relative; flex: none; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; }
+.client-toggle { position: relative; flex: none; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; transition: border-color 0.3s; }
+.client-head:hover .client-toggle, .client.is-open .client-toggle { border-color: rgba(157, 183, 255, 0.5); }
 .client-toggle::before, .client-toggle::after {
   content: "";
   position: absolute;
@@ -284,7 +255,7 @@ button { font: inherit; color: inherit; }
 .client-panel-inner { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 0.5s; }
 .client.is-open .client-panel-inner { visibility: visible; transition-delay: 0s; }
 
-.clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 318px)); justify-content: center; gap: 22px; padding: 8px 22px 0; }
+.clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 318px)); justify-content: center; gap: 22px; padding: 8px 0 0; }
 .clip { display: block; }
 .thumb {
   position: relative;
@@ -335,15 +306,14 @@ button { font: inherit; color: inherit; }
 .also a:hover { color: var(--accent-soft); }
 
 /* ---------- reviews ---------- */
-.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 3rem; text-align: left; }
+/* no boxes here either: each review is a column of text under a hairline */
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 3rem 4rem; margin-top: 3rem; text-align: left; }
 .quote {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 30px;
-  background: rgba(15, 17, 24, 0.8);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
 }
 .quote::before { content: "\201C"; height: 1.5rem; font-size: 4.5rem; font-weight: 800; line-height: 1; color: var(--accent); }
 .quote p { color: #d6dae8; line-height: 1.65; }
@@ -391,12 +361,12 @@ button { font: inherit; color: inherit; }
   gap: 0.9rem;
   width: max-content;
   max-width: 340px;
-  padding: 18px 20px;
+  padding: 6px 28px;
   text-align: left;
-  background: rgba(15, 17, 24, 0.8);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border-left: 1px solid var(--line);
 }
+/* the short reviews touch, with only that hairline between them */
+#notes .marquee-group { gap: 0; padding-right: 0; }
 .note blockquote { font-weight: 600; line-height: 1.4; }
 .note figcaption { color: var(--dim); font-size: 0.8rem; }
 .note figcaption strong { margin-right: 0.4rem; color: var(--ink); }
@@ -439,14 +409,12 @@ button { font: inherit; color: inherit; }
   .wall-frame { border-radius: 11px; }
   .section { padding: 5.5rem 1rem 0; }
   .marquee { margin-inline: -1rem; }
-  .client-head { gap: 0.75rem; padding: 14px; }
+  .client-head { gap: 0.75rem; padding: 16px 0; }
   .client-head .avatar { width: 44px; height: 44px; }
   .client-name { font-size: 1.1rem; }
   .client-count { min-width: 0; font-size: 0.8rem; }
   .client-count b { font-size: 0.95rem; }
-  .clips { padding-inline: 14px; }
-  .quote { padding: 22px; }
-  .note { max-width: 280px; }
+  .note { max-width: 280px; padding-inline: 20px; }
   .site-footer { margin-top: 5.5rem; }
 }
 
