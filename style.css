@@ -169,3 +169,12 @@ section h2 { font-size: clamp(2rem, 4vw, 3rem); }
   .reveal { opacity: 1; transform: none; transition: none; }
   .rec-dot { animation: none; }
 }
+
+/* videos + clients: one row that scrolls sideways (swipe, trackpad, shift+wheel or the scrollbar) */
+#video-grid, #client-grid {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.75rem;
+}
+#video-grid > *, #client-grid > * { scroll-snap-align: start; }
