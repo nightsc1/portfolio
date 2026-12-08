@@ -186,6 +186,8 @@ function instagramParts(url) {
 // an official API, so Instagram can change it or turn GitHub's servers away; either way this
 // returns {} and the caller falls back to what the last run saved.
 // The request is deliberately plain: Instagram answers a browser-like User-Agent with an error page.
+// video_view_count is the only view figure in there, and it is not the "views" the app shows under a
+// reel: for one reel it said 274 where the app said 1.6M. The app's number has to be set in videos.json.
 async function instagramEmbed(id) {
   try {
     const html = await (await fetch(`https://www.instagram.com/reel/${id}/embed/captioned/`)).text();

@@ -5,9 +5,19 @@
     "url": "https://www.instagram.com/nightsmc/reel/DUxB-nUkbx1/",
     "title": "RIP Granny 💔",
     "channel": "Night",
-    "views": 1047880,
+    "views": 2500000,
     "duration": "0:16",
     "thumbnail": "data/thumbs/DUxB-nUkbx1.jpg"
+  },
+  {
+    "id": "DVqDZ_cALlA",
+    "platform": "instagram",
+    "url": "https://www.instagram.com/nightsmc/reel/DVqDZ_cALlA/",
+    "title": "Aww they are so cute!!",
+    "channel": "Night",
+    "views": 1600000,
+    "duration": "0:12",
+    "thumbnail": "data/thumbs/DVqDZ_cALlA.jpg"
   },
   {
     "id": "YmEb-wl6cgk",
@@ -102,15 +112,5 @@
     "views": 2072,
     "duration": "0:28",
     "thumbnail": "data/thumbs/DTz100NDCJV.jpg"
-  },
-  {
-    "id": "DVqDZ_cALlA",
-    "platform": "instagram",
-    "url": "https://www.instagram.com/nightsmc/reel/DVqDZ_cALlA/",
-    "title": "Aww they are so cute!!",
-    "channel": "Night",
-    "views": 274,
-    "duration": "0:12",
-    "thumbnail": "data/thumbs/DVqDZ_cALlA.jpg"
   }
 ]

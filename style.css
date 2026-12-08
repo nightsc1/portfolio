@@ -1,3 +1,12 @@
+/* MADE TOMMY Bold: the name font, used for the hero "Night" and the "Night's Studio" brand in the nav */
+@font-face {
+  font-family: "MADE TOMMY";
+  src: url("fonts/made-tommy-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #07080c;
   --panel: #0f1118;
@@ -9,7 +18,7 @@
   --accent-soft: #9db7ff;
   --cell: 64px; /* size of one background grid square */
   --font: "Archivo", Arial, sans-serif;
-  --font-display: "Instrument Serif", Georgia, serif; /* the big name in the hero */
+  --font-display: "MADE TOMMY", "Archivo", Arial, sans-serif; /* the name: hero "Night" and the nav brand */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
@@ -80,7 +89,7 @@ button { font: inherit; color: inherit; }
   border-radius: 14px;
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
 }
-.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
 .nav nav { display: flex; gap: 1.6rem; font-size: 0.875rem; font-weight: 500; color: var(--dim); }
 .nav nav a { transition: color 0.2s; }
 .nav nav a:hover { color: var(--ink); }
@@ -168,13 +177,13 @@ button { font: inherit; color: inherit; }
 }
 .hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(6rem, 19vw, 14rem);
-  font-weight: 400; /* the only weight Instrument Serif has */
+  font-size: clamp(5.5rem, 17vw, 12.5rem);
+  font-weight: 700; /* the one weight of MADE TOMMY that is loaded */
   line-height: 0.9;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   /* right: the tight tracking also pulls in after the last letter, this re-centres the word.
      bottom: the gradient only fills the padding box, so without it the tail of the g is cut off */
-  padding: 0 0.02em 0.2em 0;
+  padding: 0 0.03em 0.2em 0;
   margin-bottom: -0.1em;
   background: linear-gradient(#fff 35%, #b4c3ea);
   -webkit-background-clip: text;
