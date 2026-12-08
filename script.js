@@ -136,10 +136,12 @@ function buildClip(video) {
 // Clients are the channels in channels-data.json, in that order, each with its videos. A video whose
 // channel isn't in there (TikTok and Instagram accounts never are) gets a card of its own, without a picture.
 function groupByClient(videos, channels) {
+  // "@isabxdlol" on TikTok and "Isabxdlol" on YouTube are the same client: capitals and the @ don't count
+  const key = name => name.replace(/^@/, "").toLowerCase();
   const clients = channels.map(channel => ({ ...channel, videos: [] }));
   for (const video of videos) {
     const name = video.channel || "Other work";
-    let client = clients.find(c => c.name === name);
+    let client = clients.find(c => key(c.name) === key(name));
     if (!client) clients.push(client = { name, videos: [] });
     client.videos.push(video);
   }

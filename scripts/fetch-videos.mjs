@@ -3,13 +3,14 @@
 //   YouTube    the YouTube Data API. Needs YOUTUBE_API_KEY.
 //   TikTok     no key. oEmbed first, then the video's public page for whatever oEmbed leaves out
 //              (views, length, and often the caption and cover too).
-//   Instagram  the Instagram API. Needs INSTAGRAM_TOKEN, and only finds reels posted by the account
-//              that token belongs to. Without the token a reel shows what videos.json says.
+//   Instagram  no key. The reel's embed page (caption, views, length and cover).
 // Runs in GitHub Actions (.github/workflows/update-videos.yml). Locally:
-//   $env:YOUTUBE_API_KEY="..."; $env:INSTAGRAM_TOKEN="..."; node scripts/fetch-videos.mjs
+//   $env:YOUTUBE_API_KEY="..."; node scripts/fetch-videos.mjs
+// or just "node scripts/fetch-videos.mjs" to refresh only TikTok and Instagram: without the key the
+// YouTube data is left as it was (and the script reports an error at the end, which is expected).
 //
 // videos.json entries are a YouTube ID/URL, a TikTok URL, an Instagram reel URL, or (TikTok and
-// Instagram only) an object with values to show as-is:
+// Instagram only, and only when a looked-up value needs overriding) an object:
 //   { "url": "https://www.tiktok.com/@name/video/123...", "channel": "Some Channel" }
 // Settable: "title", "channel", "views", "duration", "thumbnail" (an image path in this repo).
 // A value set there always wins over a looked-up one; a value left blank ("" or 0) counts as not
@@ -47,9 +48,13 @@ function captionTitle(caption) {
 }
 
 // The image links TikTok and Instagram hand out stop working after a while, so the cover is copied
-// into the repo. Returns its path, or undefined when the download fails.
+// into the repo. Returns its path, or undefined when the download fails. A cover that is already
+// saved is kept (delete the file to fetch it again), so the daily run doesn't add the same picture
+// to the repo's history over and over.
 async function saveThumb(imageUrl, name) {
   try {
+    const saved = await readFile(new URL(`thumbs/${name}.jpg`, root)).catch(() => null);
+    if (saved?.length) return `data/thumbs/${name}.jpg`;
     const res = await fetch(imageUrl);
     if (!res.ok) return undefined;
     await mkdir(new URL("thumbs/", root), { recursive: true });
@@ -176,82 +181,49 @@ function instagramParts(url) {
   return { handle, id };
 }
 
-const INSTAGRAM_API = "https://graph.instagram.com/v27.0";
-async function instagramApi(path, params = {}) {
-  const query = new URLSearchParams({ ...params, access_token: process.env.INSTAGRAM_TOKEN });
-  const res = await fetch(`${INSTAGRAM_API}/${path}?${query}`);
-  if (!res.ok) throw new Error(`Instagram API ${res.status}: ${await res.text()}`);
-  return res.json();
-}
-
-// The API has no "look up this reel" call. It lists the posts of the account the token belongs to,
-// so this walks that list, newest first, until every wanted reel has turned up. Returns id -> post.
-async function instagramPosts(wanted) {
-  const found = new Map();
-  if (!wanted.length) return found;
-  if (!process.env.INSTAGRAM_TOKEN) {
-    console.log("INSTAGRAM_TOKEN is not set: Instagram reels show only what videos.json says");
-    return found;
-  }
-
-  // A token lasts 60 days, and each refresh gives it 60 more, so the daily run keeps it alive.
-  // Instagram refuses to refresh a token less than a day old; that's fine and ignored.
-  const refresh = new URLSearchParams({ grant_type: "ig_refresh_token", access_token: process.env.INSTAGRAM_TOKEN });
-  const refreshed = await fetch(`https://graph.instagram.com/refresh_access_token?${refresh}`).then(res => res.json()).catch(() => ({}));
-  if (refreshed.access_token && refreshed.access_token !== process.env.INSTAGRAM_TOKEN) {
-    console.warn("Instagram answered the refresh with a different token, so the saved one will run out about 60 days after it was made: put a newly generated one in the INSTAGRAM_TOKEN secret before then");
-  }
-
-  const { user_id } = await instagramApi("me", { fields: "user_id" });
-  let page = await instagramApi(`${user_id}/media`, { fields: "id,shortcode,caption,media_type,media_url,thumbnail_url", limit: 100 });
-  for (let pages = 0; pages < 30; pages++) {
-    for (const post of page.data ?? []) if (wanted.includes(post.shortcode)) found.set(post.shortcode, post);
-    if (found.size === wanted.length || !page.paging?.next) break;
-    page = await (await fetch(page.paging.next)).json();
-  }
-  for (const id of wanted) {
-    if (!found.has(id)) console.warn(`Instagram ${id}: not among the posts of the account the token belongs to`);
-  }
-  return found;
-}
-
-// Views are a statistic rather than a field of the post, and need the token's insights permission
-async function instagramViews(postId) {
+// What a reel's embed page says about it. The embed page is the one Instagram serves for showing a
+// post on other websites, and it carries the post's details as JSON for its own player. This is not
+// an official API, so Instagram can change it or turn GitHub's servers away; either way this
+// returns {} and the caller falls back to what the last run saved.
+// The request is deliberately plain: Instagram answers a browser-like User-Agent with an error page.
+async function instagramEmbed(id) {
   try {
-    const { data } = await instagramApi(`${postId}/insights`, { metric: "views" });
-    return Number(data?.[0]?.values?.[0]?.value) || 0;
-  } catch (err) {
-    console.warn(`No Instagram view count: ${err.message}`);
-    return 0;
+    const html = await (await fetch(`https://www.instagram.com/reel/${id}/embed/captioned/`)).text();
+    // The details sit in the page as a JSON string inside JSON, so they are unwrapped twice
+    const raw = html.match(/"contextJSON":"((?:[^"\\]|\\.)*)"/)?.[1];
+    const post = JSON.parse(JSON.parse(`"${raw}"`)).gql_data.shortcode_media;
+    return {
+      title: post.edge_media_to_caption?.edges?.[0]?.node?.text,
+      author: post.owner?.username,
+      views: Number(post.video_view_count) || 0,
+      seconds: Math.round(Number(post.video_duration) || 0),
+      cover: post.display_url || post.thumbnail_src,
+    };
+  } catch {
+    return {};
   }
 }
-
-const instagramFound = await instagramPosts(
-  entries.filter(entry => platformOf(entry) === "instagram").map(entry => instagramParts(entry.url).id).filter(Boolean),
-).catch(err => {
-  console.warn(`Instagram lookup failed, keeping what was saved: ${err.message}`);
-  return new Map();
-});
 
 async function instagram(entry) {
   const url = entry.url.split("?")[0];
   const { handle, id } = instagramParts(url);
   if (!id) throw new Error("no reel ID in the URL");
   const old = previous.find(v => v.id === id && v.platform === "instagram");
-  const post = instagramFound.get(id);
+  const post = await instagramEmbed(id);
+  if (!post.cover) console.warn(`Instagram ${id}: nothing could be looked up this time, keeping what was saved`);
 
   let thumbnail = entry.thumbnail || old?.thumbnail;
-  const cover = post?.thumbnail_url || (post?.media_type === "IMAGE" ? post.media_url : undefined);
-  if (!entry.thumbnail && cover) thumbnail = (await saveThumb(cover, id)) ?? thumbnail;
+  if (!entry.thumbnail && post.cover) thumbnail = (await saveThumb(post.cover, id)) ?? thumbnail;
+  const account = post.author || handle;
 
   return {
     id,
     platform: "instagram",
     url,
-    title: entry.title || captionTitle(post?.caption) || old?.title || "",
-    channel: entry.channel || (handle ? `@${handle}` : ""),
-    views: Number(entry.views) || (post ? await instagramViews(post.id) : 0) || old?.views || 0,
-    duration: entry.duration || "", // the API doesn't give a reel's length
+    title: entry.title || captionTitle(post.title) || old?.title || "",
+    channel: entry.channel || (account ? `@${account}` : old?.channel) || "",
+    views: Number(entry.views) || post.views || old?.views || 0,
+    duration: entry.duration || (post.seconds ? formatSeconds(post.seconds) : old?.duration) || "",
     thumbnail,
   };
 }
