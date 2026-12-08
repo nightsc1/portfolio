@@ -1,137 +1,145 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Night's Studio</title>
   <meta name="description" content="Video editor for gaming channels. Long-form, shorts and promos.">
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="logo-mark.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
   <link href="style.css" rel="stylesheet">
+  <!-- Lets the stylesheet hide things for a scroll-in fade only when script.js is there to show them again -->
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-md sticky-top">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-      <img src="logo.png" alt="" width="26" height="26">
-      <span>Night's Studio</span>
-    </a>
-    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav ms-auto gap-md-3">
-        <li class="nav-item"><a class="nav-link" href="#work">Work</a></li>
-        <li class="nav-item"><a class="nav-link" href="#clients">Clients</a></li>
-        <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
-        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-      </ul>
-    </div>
-  </div>
-</nav>
+<!-- Page background: a grid that lights up under the cursor, with squares that blink on and off (script.js) -->
+<div class="backdrop" aria-hidden="true">
+  <div class="backdrop-grid"></div>
+  <div class="backdrop-glow"></div>
+  <div class="backdrop-cells"></div>
+</div>
 
-<header class="hero">
-  <div class="container">
-    <p class="small-text rec"><span class="rec-dot"></span>REC <span id="timecode">00:00:00:00</span></p>
-    <h1>Video editor for<br>gaming channels.</h1>
-    <p class="lead-text">Long-form, shorts and promos, mostly Minecraft. Send me your footage and you get back a video that's ready to upload.</p>
-    <div class="d-flex flex-wrap gap-2 mt-4">
-      <a class="btn btn-accent" href="#contact">Start a project</a>
-      <a class="btn btn-ghost" href="#work">See the work</a>
-    </div>
-  </div>
+<header class="nav">
+  <a class="brand" href="#top">
+    <img class="logo-circle" src="logo-mark.png" alt="" width="30" height="30">
+    <span>Night's Studio</span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="#work">Work</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Contact</a>
+  </nav>
 </header>
 
-<section id="work">
-  <div class="container">
-    <div class="section-label small-text">Work</div>
-    <h2>Selected work</h2>
+<main>
 
-    <!-- Filled from data/videos-data.json by script.js -->
-    <div class="row g-4 mt-2" id="video-grid"></div>
+<section class="hero" id="top">
+  <!-- Rows of long-form thumbnails sliding sideways; filled from data/videos-data.json by script.js -->
+  <div class="wall-view" aria-hidden="true">
+    <div class="wall" id="wall"></div>
+    <div class="hero-shade"></div>
   </div>
-</section>
 
-<section id="clients">
-  <div class="container">
-    <div class="section-label small-text">Clients</div>
-    <h2>People I've edited for</h2>
-
-    <!-- Filled from data/channels-data.json by script.js: every channel that has a video in videos.json -->
-    <div class="row g-3 mt-2" id="client-grid"></div>
-
-    <p class="small-text also">Also part of the <a href="https://www.youtube.com/@medal_tv" target="_blank" rel="noopener">Medal</a> creator program.</p>
-  </div>
-</section>
-
-<section id="reviews">
-  <div class="container">
-    <div class="section-label small-text">Reviews</div>
-    <h2>What clients say</h2>
-
-    <div class="row g-5 mt-1">
-      <div class="col-lg-6 reveal">
-        <blockquote class="quote">
-          <p>Blessu/Night is an amazing editor. He has worked with me on many occasions, including editing for my personal YouTube channel and creating YouTube Shorts for CatPvP. He is truly one of a kind, and I genuinely couldn't say enough positive things about him. It would take me hours to list everything great I have to say.</p>
-          <p>He's talented, reliable, and someone I would highly recommend hiring if you're looking for a great editor. You won't regret working with him.</p>
-          <p class="score">10/10, highly recommend!</p>
-          <footer>
-            <!-- src filled from data/channels-data.json by script.js (Isabxdlol's channel ID) -->
-            <img class="avatar" data-channel="UC46vXz1ze8__almbKNAacmw" alt="" width="40" height="40" hidden>
-            <span><strong>Isa</strong><small class="small-text">YouTube &amp; CatPvP</small></span>
-          </footer>
-        </blockquote>
-      </div>
-      <div class="col-lg-6 reveal">
-        <blockquote class="quote">
-          <p>Blessu/Night has done extraordinary work while working for BlzeSteal and others. Focusing on his skills in Adobe After Effects, which are amazing to say the least. He has done an amazing job for BlzeSteal's Shorts and would recommend him for any video editing project big or small.</p>
-          <p>He definitely knows his way around Adobe After Effects and Premiere Pro.</p>
-          <footer>
-            <span><strong>BlzeMC Management</strong><small class="small-text">BlzeMC, 2+ years of media management</small></span>
-          </footer>
-        </blockquote>
-      </div>
-    </div>
-
-    <div class="wall mt-5 reveal">
-      <figure class="note"><blockquote>"holy, I gave bro a toaster and he cooked up a 5 star gourmet meal"</blockquote><figcaption><strong>Sylveee</strong> Banner</figcaption></figure>
-      <figure class="note"><blockquote>"firee bro"</blockquote><figcaption><strong>Scarve</strong> YouTube</figcaption></figure>
-      <figure class="note"><blockquote>"yeah it's p sick, you did a good job!"</blockquote><figcaption><strong>Skied</strong> YouTube</figcaption></figure>
-      <figure class="note"><blockquote>"nahh the edit is fire!"</blockquote><figcaption><strong>Velor7</strong> Video</figcaption></figure>
-      <figure class="note"><blockquote>"For the video, the editing was good as well as the intro as I think it hooked a lot of viewers."</blockquote><figcaption><strong>oStqr</strong> Video</figcaption></figure>
-      <figure class="note"><blockquote>"that looks dope as f***!"</blockquote><figcaption><strong>sjv.23</strong> Banner</figcaption></figure>
-      <figure class="note"><blockquote>"Thanks for suggesting Night for my banner, he did an amazing job."</blockquote><figcaption><strong>FwAstraa</strong> Banner</figcaption></figure>
-      <figure class="note"><blockquote>"OMG Blessu, thank you so much!"</blockquote><figcaption><strong>Peace</strong> Banner (SMP owner)</figcaption></figure>
+  <div class="hero-center">
+    <img class="hero-logo logo-circle" src="logo-mark.png" alt="Night's Studio logo" width="88" height="88">
+    <h1>Night</h1>
+    <p class="tagline">Video editor</p>
+    <div class="hero-links">
+      <a class="btn" href="#work">See the work</a>
+      <a class="text-link" href="#contact">Get in touch</a>
     </div>
   </div>
+
+  <button class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause animations">
+    <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+  </button>
 </section>
 
-<section id="contact">
-  <div class="container">
-    <div class="section-label small-text">Contact</div>
-    <h2>Got footage?</h2>
-    <a class="email" href="mailto:nightsc14@gmail.com">nightsc14@gmail.com</a>
-    <ul class="list-inline small-text contact-links">
-      <li class="list-inline-item"><button type="button" class="copy" data-copy="night0.">Discord: night0.</button></li>
-      <li class="list-inline-item"><a href="https://www.youtube.com/@NightsMC" target="_blank" rel="noopener">YouTube: @NightsMC</a></li>
-      <li class="list-inline-item"><a href="https://www.facebook.com/profile.php?id=61584537463157" target="_blank" rel="noopener">Facebook</a></li>
+<section class="section" id="work">
+  <div class="wrap">
+    <p class="eyebrow reveal">Work</p>
+    <h2 class="reveal">Clients I've edited for</h2>
+    <p class="section-sub reveal">Open a client to see the videos I edited for them.</p>
+
+    <!-- One card per client, each opening to that client's videos. Built by script.js from
+         data/channels-data.json and data/videos-data.json -->
+    <div class="clients" id="clients"></div>
+
+    <p class="also reveal">Also part of the <a href="https://www.youtube.com/@medal_tv" target="_blank" rel="noopener">Medal</a> creator program.</p>
+  </div>
+</section>
+
+<section class="section" id="reviews">
+  <div class="wrap">
+    <p class="eyebrow reveal">Reviews</p>
+    <h2 class="reveal">What clients say</h2>
+
+    <!-- Main reviews. To add another, copy a whole <blockquote class="quote reveal"> block; they share the row evenly -->
+    <div class="quotes">
+      <blockquote class="quote reveal">
+        <p>Blessu/Night is an amazing editor. He has worked with me on many occasions, including editing for my personal YouTube channel and creating YouTube Shorts for CatPvP. He is truly one of a kind, and I genuinely couldn't say enough positive things about him. It would take me hours to list everything great I have to say.</p>
+        <p>He's talented, reliable, and someone I would highly recommend hiring if you're looking for a great editor. You won't regret working with him.</p>
+        <p class="score">10/10, highly recommend!</p>
+        <footer>
+          <!-- src filled from data/channels-data.json by script.js (Isabxdlol's channel ID) -->
+          <img class="avatar" data-channel="UC46vXz1ze8__almbKNAacmw" alt="" width="44" height="44" hidden>
+          <span><strong>Isa</strong><small>YouTube &amp; CatPvP</small></span>
+        </footer>
+      </blockquote>
+      <blockquote class="quote reveal">
+        <p>Blessu/Night has done extraordinary work while working for BlzeSteal and others. Focusing on his skills in Adobe After Effects, which are amazing to say the least. He has done an amazing job for BlzeSteal's Shorts and would recommend him for any video editing project big or small.</p>
+        <p>He definitely knows his way around Adobe After Effects and Premiere Pro.</p>
+        <footer>
+          <span><strong>BlzeMC Management</strong><small>BlzeMC, 2+ years of media management</small></span>
+        </footer>
+      </blockquote>
+    </div>
+  </div>
+
+  <!-- Short reviews: one row that keeps sliding and fades out at both edges. script.js repeats the
+       group so the loop has no gap; add or remove a <figure class="note"> to change what's in it -->
+  <div class="marquee reveal" id="notes">
+    <div class="marquee-track">
+      <div class="marquee-group">
+        <figure class="note"><blockquote>"holy, I gave bro a toaster and he cooked up a 5 star gourmet meal"</blockquote><figcaption><strong>Sylveee</strong> Banner</figcaption></figure>
+        <figure class="note"><blockquote>"firee bro"</blockquote><figcaption><strong>Scarve</strong> YouTube</figcaption></figure>
+        <figure class="note"><blockquote>"yeah it's p sick, you did a good job!"</blockquote><figcaption><strong>Skied</strong> YouTube</figcaption></figure>
+        <figure class="note"><blockquote>"nahh the edit is fire!"</blockquote><figcaption><strong>Velor7</strong> Video</figcaption></figure>
+        <figure class="note"><blockquote>"For the video, the editing was good as well as the intro as I think it hooked a lot of viewers."</blockquote><figcaption><strong>oStqr</strong> Video</figcaption></figure>
+        <figure class="note"><blockquote>"that looks dope as f***!"</blockquote><figcaption><strong>sjv.23</strong> Banner</figcaption></figure>
+        <figure class="note"><blockquote>"Thanks for suggesting Night for my banner, he did an amazing job."</blockquote><figcaption><strong>FwAstraa</strong> Banner</figcaption></figure>
+        <figure class="note"><blockquote>"OMG Blessu, thank you so much!"</blockquote><figcaption><strong>Peace</strong> Banner (SMP owner)</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap">
+    <p class="eyebrow reveal">Contact</p>
+    <h2 class="reveal">Got footage?</h2>
+    <a class="email reveal" href="mailto:nightsc14@gmail.com">business@nightsvfx.com</a>
+    <ul class="contact-links reveal">
+      <li><button type="button" class="copy" data-copy="night0.">Discord: night0.</button></li>
+      <li><a href="https://www.youtube.com/@NightsMC" target="_blank" rel="noopener">YouTube: @NightsMC</a></li>
+      <li><a href="https://www.facebook.com/profile.php?id=61584537463157" target="_blank" rel="noopener">Facebook</a></li>
     </ul>
   </div>
 </section>
 
+</main>
+
 <footer class="site-footer">
-  <div class="container d-flex justify-content-between align-items-center">
-    <span>&copy; <span id="year"></span> Night's Studio</span>
-    <a href="#" class="small-text">Back to top</a>
-  </div>
+  <img class="logo-circle" src="logo-mark.png" alt="" width="36" height="36">
+  <span>&copy; <span id="year"></span> Night's Studio</span>
+  <a href="#top">Back to top</a>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
