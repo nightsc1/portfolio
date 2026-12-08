@@ -7,8 +7,9 @@
   --dim: #8d93a6;
   --accent: #4d7cff;
   --accent-soft: #9db7ff;
-  --cell: 64px; /* size of one background grid square; script.js reads it too */
+  --cell: 64px; /* size of one background grid square */
   --font: "Archivo", Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif; /* the big name in the hero */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
@@ -47,14 +48,9 @@ button { font: inherit; color: inherit; }
   background-size: var(--cell) var(--cell);
   background-position: 50% 0;
 }
-/* faint grid everywhere, with a small + on every fourth crossing */
+/* faint grid everywhere */
 .backdrop-grid {
   --grid-line: rgba(255, 255, 255, 0.05);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cpath d='M90.5 128.5h12M96.5 122.5v12' stroke='%23fff' stroke-opacity='.3'/%3E%3C/svg%3E"),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: calc(var(--cell) * 4) calc(var(--cell) * 4), var(--cell) var(--cell), var(--cell) var(--cell);
   -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, #000 45%, transparent 100%);
   mask-image: radial-gradient(130% 100% at 50% 0%, #000 45%, transparent 100%);
 }
@@ -64,18 +60,6 @@ button { font: inherit; color: inherit; }
   -webkit-mask-image: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 35%), #000, transparent);
   mask-image: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 35%), #000, transparent);
 }
-/* single grid squares that fade in and out; script.js picks the squares (--cx/--cy count squares from the top centre) */
-.backdrop-cells span {
-  position: absolute;
-  left: calc(50% - var(--cell) / 2 + var(--cx, 0) * var(--cell) + 1px);
-  top: calc(var(--cy, 0) * var(--cell) + 1px);
-  width: calc(var(--cell) - 1px);
-  height: calc(var(--cell) - 1px);
-  background: rgba(77, 124, 255, 0.13);
-  opacity: 0;
-  animation: cell-blink 7s ease-in-out infinite;
-}
-@keyframes cell-blink { 50% { opacity: 1; } }
 
 /* ---------- nav ---------- */
 .nav {
@@ -183,14 +167,15 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 0 0 7px rgba(77, 124, 255, 0.18), 0 14px 44px rgba(0, 0, 0, 0.55);
 }
 .hero h1 {
-  font-size: clamp(5.5rem, 17vw, 12.5rem);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 19vw, 14rem);
+  font-weight: 400; /* the only weight Instrument Serif has */
   line-height: 0.9;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.02em;
   /* right: the tight tracking also pulls in after the last letter, this re-centres the word.
      bottom: the gradient only fills the padding box, so without it the tail of the g is cut off */
-  padding: 0 0.055em 0.14em 0;
-  margin-bottom: -0.05em;
+  padding: 0 0.02em 0.2em 0;
+  margin-bottom: -0.1em;
   background: linear-gradient(#fff 35%, #b4c3ea);
   -webkit-background-clip: text;
   background-clip: text;
@@ -243,8 +228,7 @@ button { font: inherit; color: inherit; }
 .motion-toggle .icon-play, .motion-toggle[aria-pressed="true"] .icon-pause { display: none; }
 .motion-toggle[aria-pressed="true"] .icon-play { display: block; }
 .motion-paused .wall-track,
-.motion-paused .marquee-track,
-.motion-paused .backdrop-cells span { animation-play-state: paused; }
+.motion-paused .marquee-track { animation-play-state: paused; }
 
 /* ---------- sections ---------- */
 .section { padding: 7.5rem 1.5rem 0; text-align: center; }
@@ -483,7 +467,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .wall-track, .hero-center > * { animation: none; }
-  .backdrop-cells, .motion-toggle { display: none; }
+  .motion-toggle { display: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .client-panel, .client-toggle::before, .client-toggle::after { transition: none; }
   /* the moving rows stay still and can be scrolled sideways instead */

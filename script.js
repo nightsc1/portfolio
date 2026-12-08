@@ -263,7 +263,7 @@ if (!reducedMotion) {
   });
 }
 
-// --- Pause button in the hero: stops the thumbnail rows, the review row and the blinking squares ---
+// --- Pause button in the hero: stops the thumbnail rows and the review row ---
 const motionToggle = document.querySelector(".motion-toggle");
 motionToggle?.addEventListener("click", () => {
   const paused = document.documentElement.classList.toggle("motion-paused");
@@ -287,25 +287,6 @@ if (backdrop && window.matchMedia("(pointer: fine)").matches) {
       backdrop.style.setProperty("--my", `${y}px`);
     });
   }, { passive: true });
-}
-
-// A few grid squares blink on and off; each jumps to a new random square while it's invisible
-const cells = document.querySelector(".backdrop-cells");
-if (cells && !reducedMotion) {
-  const size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell")) || 64;
-  const place = cell => {
-    const columns = Math.ceil(window.innerWidth / size / 2) + 1; // squares on each side of the centre
-    cell.style.setProperty("--cx", Math.floor(Math.random() * columns * 2) - columns);
-    cell.style.setProperty("--cy", Math.floor(Math.random() * Math.ceil(window.innerHeight / size)));
-  };
-  for (let i = 0; i < 14; i++) {
-    const cell = el("span");
-    cell.style.animationDuration = `${5 + Math.random() * 5}s`;
-    cell.style.animationDelay = `${-Math.random() * 10}s`;
-    place(cell);
-    cell.addEventListener("animationiteration", () => place(cell));
-    cells.append(cell);
-  }
 }
 
 // Discord has no profile link, so clicking the handle copies it

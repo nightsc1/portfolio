@@ -22,8 +22,8 @@
     // You can set "title", "channel", "views" (a plain number like 120000), "duration" (like "0:32")
     // and "thumbnail" (an image saved in this repo, like "data/thumbs/reel-1.jpg").
     "https://www.tiktok.com/@isabxdlol/video/7685365890082147615",
-    "https://www.instagram.com/nightsmc/reel/DVqDZ_cALlA/",
-    "https://www.instagram.com/nightsmc/reel/DUxB-nUkbx1/",
-    "https://www.instagram.com/nightsmc/reel/DTz100NDCJV/"
+    { "url": "https://www.instagram.com/nightsmc/reel/DVqDZ_cALlA/", "channel": "Night" },
+    { "url": "https://www.instagram.com/nightsmc/reel/DUxB-nUkbx1/", "channel": "Night" },
+    { "url": "https://www.instagram.com/nightsmc/reel/DTz100NDCJV/", "channel": "Night" }
   ]
 }
