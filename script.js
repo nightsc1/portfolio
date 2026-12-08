@@ -1,27 +1,17 @@
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// 48213 -> "48.2K", 9960 -> "9.96K" (same style YouTube uses)
+const compactNumber = new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 3 });
 
-// Running timecode in the hero (HH:MM:SS:FF at 30fps)
-const timecode = document.getElementById("timecode");
-if (timecode && !reducedMotion) {
-  const start = performance.now();
-  const pad = n => String(n).padStart(2, "0");
-  let lastFrame = -1;
-
-  function tick(now) {
-    const frames = Math.floor((now - start) / (1000 / 30));
-    if (frames !== lastFrame) {
-      lastFrame = frames;
-      const s = Math.floor(frames / 30);
-      timecode.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(frames % 30)}`;
-    }
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
 }
 
-// Fade sections in on scroll
+// Fade things in as they scroll into view
 const io = "IntersectionObserver" in window && !reducedMotion
   ? new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -33,144 +23,279 @@ const io = "IntersectionObserver" in window && !reducedMotion
     }, { threshold: 0.15 })
   : null;
 
-function reveal(el) {
-  if (io) io.observe(el);
-  else el.classList.add("is-visible");
+function reveal(node) {
+  if (io) io.observe(node);
+  else node.classList.add("is-visible");
 }
 document.querySelectorAll(".reveal").forEach(reveal);
 
-// Work grid: built from data/videos-data.json, which a GitHub Action generates from the IDs in videos.json
-const videoGrid = document.getElementById("video-grid");
-// 48213 -> "48.2K", 9960 -> "9.96K" (same style YouTube uses)
-const compactNumber = new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 3 });
+// --- Thumbnails ---
+// maxresdefault doesn't exist for every video (YouTube then serves a 120x90 grey placeholder), so an
+// image starts on mqdefault, which always exists and is 16:9, and swaps up once maxres is known to be real
+const sharpThumbs = new Map(); // video id -> Promise of the maxres URL, or null when there is none
 
-// maxresdefault doesn't exist for every video; YouTube then serves a 120x90 grey placeholder
-function setThumbnail(el, id) {
-  const hq = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  const max = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
-  el.style.backgroundImage = `url(${hq})`;
+function sharpThumb(id) {
+  if (!sharpThumbs.has(id)) {
+    sharpThumbs.set(id, new Promise(resolve => {
+      const probe = new Image();
+      probe.onload = () => resolve(probe.naturalWidth > 120 ? probe.src : null);
+      probe.onerror = () => resolve(null);
+      probe.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+    }));
+  }
+  return sharpThumbs.get(id);
+}
+
+function youtubeThumb(id, { sharp = true } = {}) {
   const img = new Image();
-  img.onload = () => { if (img.naturalWidth > 120) el.style.backgroundImage = `url(${max})`; };
-  img.src = max;
+  img.alt = "";
+  img.decoding = "async";
+  img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  if (sharp) sharpThumb(id).then(src => { if (src) img.src = src; });
+  return img;
 }
 
-function buildClip(video) {
-  const col = document.createElement("div");
-  col.className = "col-md-6 reveal";
+// TikTok and Instagram entries carry a platform and their own url; YouTube ones only an id
+const isYouTube = video => !video.platform;
 
-  const link = document.createElement("a");
-  link.className = "clip";
-  link.href = `https://youtu.be/${video.id}`;
-  link.target = "_blank";
-  link.rel = "noopener";
+// --- Hero: rows of long-form thumbnails sliding sideways ---
+function buildWall(videos) {
+  const wall = document.getElementById("wall");
+  // Shorts are left out: their 16:9 thumbnail is a vertical frame with blurred bars on both sides
+  const long = videos.filter(video => isYouTube(video) && !video.short);
+  if (!wall || !long.length) return;
 
-  const thumb = document.createElement("div");
-  thumb.className = "thumb ratio ratio-16x9";
-  setThumbnail(thumb, video.id);
-  if (video.duration) {
-    const dur = document.createElement("span");
-    dur.className = "duration small-text";
-    dur.textContent = video.duration;
-    thumb.append(dur);
-  }
+  const ROWS = 5; // style.css sizes the rows for this many (--row-h)
+  const MIN_FRAMES = 10; // per group: enough to be wider than a very wide screen
+  for (let r = 0; r < ROWS; r++) {
+    // Each row starts on a different video, so the same thumbnail doesn't stack up in a column
+    const start = Math.floor((r * long.length) / ROWS);
+    const order = [...long.slice(start), ...long.slice(0, start)];
+    const frames = [];
+    while (frames.length < MIN_FRAMES) frames.push(...order);
 
-  const title = document.createElement("h3");
-  title.textContent = video.title || "Watch on YouTube";
-
-  const meta = document.createElement("p");
-  meta.className = "meta";
-  const views = video.views ? ` · ${compactNumber.format(video.views)} views` : "";
-  const watch = document.createElement("span");
-  watch.textContent = "Watch";
-  meta.append((video.channel || "") + views, watch);
-
-  link.append(thumb, title, meta);
-  col.append(link);
-  return col;
-}
-
-async function loadVideos() {
-  if (!videoGrid) return;
-  try {
-    // Already sorted by the Action, most viewed first
-    const res = await fetch("data/videos-data.json", { cache: "no-cache" });
-    const videos = await res.json();
-    videos.forEach(v => {
-      const clip = buildClip(v);
-      videoGrid.append(clip);
-      reveal(clip);
-    });
-  } catch (err) {
-    console.error("Could not load data/videos-data.json", err);
+    const track = el("div", "wall-track");
+    // The same speed however many frames there are; every other row a little slower
+    track.style.setProperty("--duration", `${frames.length * (r % 2 ? 19 : 16)}s`);
+    track.style.animationDelay = `${-r * 9}s`;
+    for (let copy = 0; copy < 2; copy++) {
+      const group = el("div", "wall-group");
+      frames.forEach(video => {
+        const frame = el("div", "wall-frame");
+        frame.append(youtubeThumb(video.id));
+        group.append(frame);
+      });
+      track.append(group);
+    }
+    const row = el("div", "wall-row");
+    row.append(track);
+    wall.append(row);
   }
 }
-loadVideos();
 
-// Clients grid + review avatars: built from data/channels-data.json, which the Action fills with
-// every channel that has a video in videos.json. Avatars are the channels' YouTube pictures.
-const clientGrid = document.getElementById("client-grid");
-
+// --- Work: one card per client, opening to the videos edited for them ---
 function setAvatar(img, channel) {
-  img.src = channel.avatar;
   img.referrerPolicy = "no-referrer"; // YouTube's image server can refuse hotlinks that send a referrer
+  img.src = channel.avatar;
   img.hidden = false;
 }
 
-function buildClient(channel) {
-  const col = document.createElement("div");
-  col.className = "col-sm-6 col-lg-3 reveal";
-
-  const link = document.createElement("a");
-  link.className = "client";
-  link.href = `https://www.youtube.com/channel/${channel.id}`;
+function buildClip(video) {
+  const social = { tiktok: "TikTok", instagram: "Instagram" }[video.platform];
+  const link = el("a", "clip");
+  link.href = social ? video.url : `https://youtu.be/${video.id}`;
   link.target = "_blank";
   link.rel = "noopener";
 
-  const avatar = document.createElement("img");
-  avatar.className = "avatar";
-  avatar.alt = "";
-  avatar.width = avatar.height = 56;
-  setAvatar(avatar, channel);
+  const thumb = el("div", "thumb");
+  if (social) {
+    // Vertical cover stored in the repo; shown whole instead of cropped to 16:9
+    thumb.classList.add("thumb-tall");
+    if (video.thumbnail) {
+      const img = new Image();
+      img.alt = "";
+      img.src = video.thumbnail;
+      thumb.append(img);
+    }
+  } else {
+    thumb.append(youtubeThumb(video.id));
+  }
+  if (video.duration) thumb.append(el("span", "duration", video.duration));
 
-  const name = document.createElement("strong");
-  name.textContent = channel.name;
-  const stats = document.createElement("small");
-  const lines = [];
-  if (channel.subscribers != null) lines.push(`${compactNumber.format(channel.subscribers)} subscribers`);
-  if (channel.views) lines.push(`${compactNumber.format(channel.views)} views`);
-  stats.innerText = lines.join("\n"); // innerText turns \n into a line break
-
-  const text = document.createElement("span");
-  text.append(name, stats);
-  link.append(avatar, text);
-  col.append(link);
-  return col;
+  link.append(thumb, el("h4", "", video.title || `Watch on ${social ?? "YouTube"}`));
+  if (video.views) link.append(el("p", "", `${compactNumber.format(video.views)} views`));
+  return link;
 }
 
-async function loadChannels() {
-  try {
-    const res = await fetch("data/channels-data.json", { cache: "no-cache" });
-    const channels = await res.json();
-    channels.forEach(channel => {
-      const card = buildClient(channel);
-      clientGrid.append(card);
-      reveal(card);
+// Clients are the channels in channels-data.json, in that order, each with its videos. A video whose
+// channel isn't in there (TikTok and Instagram accounts never are) gets a card of its own, without a picture.
+function groupByClient(videos, channels) {
+  const clients = channels.map(channel => ({ ...channel, videos: [] }));
+  for (const video of videos) {
+    const name = video.channel || "Other work";
+    let client = clients.find(c => c.name === name);
+    if (!client) clients.push(client = { name, videos: [] });
+    client.videos.push(video);
+  }
+  return clients.filter(client => client.videos.length);
+}
+
+function buildClient(client, index) {
+  const card = el("article", "client reveal");
+
+  const head = el("button", "client-head");
+  head.type = "button";
+  head.id = `client-head-${index}`;
+  head.setAttribute("aria-controls", `client-panel-${index}`);
+
+  let avatar;
+  if (client.avatar) {
+    avatar = new Image(56, 56);
+    avatar.className = "avatar";
+    avatar.alt = "";
+    setAvatar(avatar, client);
+  } else {
+    avatar = el("span", "avatar avatar-blank", client.name.replace(/^@/, "").charAt(0).toUpperCase());
+    avatar.setAttribute("aria-hidden", "true");
+  }
+
+  const id = el("span", "client-id");
+  id.append(el("span", "client-name", client.name));
+  if (client.subscribers != null) id.append(el("span", "client-subs", `${compactNumber.format(client.subscribers)} subscribers`));
+
+  const peek = el("span", "client-peek");
+  peek.setAttribute("aria-hidden", "true");
+  client.videos.filter(isYouTube).slice(0, 3).forEach(video => peek.append(youtubeThumb(video.id, { sharp: false })));
+
+  const count = client.videos.length;
+  const views = client.videos.reduce((sum, video) => sum + (video.views || 0), 0);
+  const stats = el("span", "client-count");
+  stats.append(el("b", "", `${count} video${count === 1 ? "" : "s"}`));
+  if (views) stats.append(`${compactNumber.format(views)} views`);
+
+  const toggle = el("span", "client-toggle");
+  toggle.setAttribute("aria-hidden", "true");
+  head.append(avatar, id, peek, stats, toggle);
+
+  const heading = el("h3");
+  heading.append(head);
+
+  const panel = el("div", "client-panel");
+  panel.id = `client-panel-${index}`;
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-labelledby", head.id);
+  const inner = el("div", "client-panel-inner");
+  const clips = el("div", "clips");
+  client.videos.forEach(video => clips.append(buildClip(video)));
+  inner.append(clips);
+  if (client.id) {
+    const channelLink = el("a", "channel-link", `${client.name} on YouTube`);
+    channelLink.href = `https://www.youtube.com/channel/${client.id}`;
+    channelLink.target = "_blank";
+    channelLink.rel = "noopener";
+    inner.append(channelLink);
+  } else {
+    clips.style.paddingBottom = "24px";
+  }
+  panel.append(inner);
+
+  const setOpen = open => {
+    card.classList.toggle("is-open", open);
+    head.setAttribute("aria-expanded", String(open));
+  };
+  head.addEventListener("click", () => setOpen(!card.classList.contains("is-open")));
+  setOpen(index === 0); // the first client starts open, so it's clear the cards open
+
+  card.append(heading, panel);
+  return card;
+}
+
+// data/videos-data.json and data/channels-data.json are generated by a GitHub Action from the
+// YouTube, TikTok and Instagram videos listed in videos.json (videos come sorted most viewed first)
+async function loadWork() {
+  const getJson = url =>
+    fetch(url, { cache: "no-cache" })
+      .then(res => res.json())
+      .catch(err => {
+        console.error(`Could not load ${url}`, err);
+        return [];
+      });
+  const [videos, channels] = await Promise.all([getJson("data/videos-data.json"), getJson("data/channels-data.json")]);
+
+  buildWall(videos);
+
+  const list = document.getElementById("clients");
+  groupByClient(videos, channels).forEach((client, index) => {
+    const card = buildClient(client, index);
+    list.append(card);
+    reveal(card);
+  });
+
+  // Review avatars: the reviewer's YouTube picture, matched by channel ID
+  document.querySelectorAll("img[data-channel]").forEach(img => {
+    const channel = channels.find(c => c.id === img.dataset.channel);
+    if (channel) setAvatar(img, channel);
+  });
+}
+loadWork();
+
+// --- Short reviews: repeat the group so the sliding row loops with no gap ---
+const notes = document.getElementById("notes");
+if (notes && !reducedMotion) {
+  const track = notes.querySelector(".marquee-track");
+  const group = track.querySelector(".marquee-group");
+  for (let i = 0; i < 3; i++) { // 4 groups in total, which is what the -25% slide in style.css expects
+    const copy = group.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true"); // screen readers read the reviews once
+    track.append(copy);
+  }
+  notes.classList.add("is-looping");
+}
+
+// --- Pause button in the hero: stops the thumbnail rows, the review row and the blinking squares ---
+const motionToggle = document.querySelector(".motion-toggle");
+motionToggle?.addEventListener("click", () => {
+  const paused = document.documentElement.classList.toggle("motion-paused");
+  motionToggle.setAttribute("aria-pressed", String(paused));
+});
+
+// --- Background ---
+const backdrop = document.querySelector(".backdrop");
+
+// The blue grid follows the mouse
+if (backdrop && window.matchMedia("(pointer: fine)").matches) {
+  let x = 0, y = 0, queued = false;
+  window.addEventListener("pointermove", event => {
+    x = event.clientX;
+    y = event.clientY;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      backdrop.style.setProperty("--mx", `${x}px`);
+      backdrop.style.setProperty("--my", `${y}px`);
     });
-    document.querySelectorAll("img[data-channel]").forEach(img => {
-      const channel = channels.find(c => c.id === img.dataset.channel);
-      if (channel) setAvatar(img, channel);
-    });
-  } catch (err) {
-    console.error("Could not load data/channels-data.json", err);
+  }, { passive: true });
+}
+
+// A few grid squares blink on and off; each jumps to a new random square while it's invisible
+const cells = document.querySelector(".backdrop-cells");
+if (cells && !reducedMotion) {
+  const size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell")) || 64;
+  const place = cell => {
+    const columns = Math.ceil(window.innerWidth / size / 2) + 1; // squares on each side of the centre
+    cell.style.setProperty("--cx", Math.floor(Math.random() * columns * 2) - columns);
+    cell.style.setProperty("--cy", Math.floor(Math.random() * Math.ceil(window.innerHeight / size)));
+  };
+  for (let i = 0; i < 14; i++) {
+    const cell = el("span");
+    cell.style.animationDuration = `${5 + Math.random() * 5}s`;
+    cell.style.animationDelay = `${-Math.random() * 10}s`;
+    place(cell);
+    cell.addEventListener("animationiteration", () => place(cell));
+    cells.append(cell);
   }
 }
-loadChannels();
-
-// Close the mobile menu after picking a link
-const nav = document.getElementById("nav");
-nav.querySelectorAll(".nav-link").forEach(link => {
-  link.addEventListener("click", () => bootstrap.Collapse.getInstance(nav)?.hide());
-});
 
 // Discord has no profile link, so clicking the handle copies it
 document.querySelectorAll(".copy").forEach(btn => {

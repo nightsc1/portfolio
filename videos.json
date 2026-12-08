@@ -1,9 +1,29 @@
 {
   "videos": [
+    // YouTube: paste a link or a video ID. Title, channel, views and length are looked up automatically.
+    // Paste Shorts as their /shorts/ link: that is how the site knows to keep them out of the
+    // thumbnail wall at the top of the page (they still show under their client).
+    "https://youtu.be/WsLSOeNxm3Y",
     "LI0VUITHXOM",
-    "ksTZyDeGOM8",
     "Cb0UtEZ99-g",
+    "ksTZyDeGOM8",
     "3XaZA0jQf0k",
-    "xoN0c2uP8kQ"
+    "xoN0c2uP8kQ",
+    "https://www.youtube.com/shorts/2PgDubYdPHw",
+    "https://www.youtube.com/shorts/YmEb-wl6cgk",
+    "https://www.youtube.com/shorts/t5dugNzZC30",
+    "https://www.youtube.com/shorts/O7O5ldxVc_E",
+
+    // TikTok and Instagram: nothing is looked up, so the site shows what you type here.
+    //   "title"     the caption shown under the thumbnail
+    //   "channel"   whose card it goes under; match a YouTube channel's name exactly to share its card
+    //   "views"     a plain number, no commas or K/M: 120000
+    //   "duration"  like "0:32"
+    //   "thumbnail" an image you saved in this repo, like "data/thumbs/reel-1.jpg"
+    // Anything left blank is simply not shown.
+    { "url": "https://www.tiktok.com/@isabxdlol/video/7685365890082147615", "title": "", "channel": "Isabxdlol", "views": 0, "duration": "", "thumbnail": "" },
+    { "url": "https://www.instagram.com/nightsmc/reel/DVqDZ_cALlA/", "title": "", "channel": "", "views": 0, "duration": "", "thumbnail": "" },
+    { "url": "https://www.instagram.com/nightsmc/reel/DUxB-nUkbx1/", "title": "", "channel": "", "views": 0, "duration": "", "thumbnail": "" },
+    { "url": "https://www.instagram.com/nightsmc/reel/DTz100NDCJV/", "title": "", "channel": "", "views": 0, "duration": "", "thumbnail": "" }
   ]
 }
